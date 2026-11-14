@@ -204,6 +204,27 @@ export default function PrivacyPolicy() {
                 <strong>No external storage.</strong> There is no server-side
                 copy of your data anywhere, because there is no server.
               </p>
+              <p>
+                <strong>Optional Gmail OTP helper.</strong> This feature is
+                disabled by default and is only enabled when you choose to
+                configure it. If you turn it on, the App asks for your Gmail
+                address and a Google App Password so it can connect to Gmail
+                locally using IMAP over TLS (<code>imap.gmail.com:993</code>) and
+                read only the OTP email messages sent by the VIT-AP system. The
+                App uses read-only mailbox access and searches only for relevant
+                OTP messages, then extracts the code and fills it into the
+                appropriate field. It does not use Gmail for advertising,
+                analytics, or profiling.
+              </p>
+              <p>
+                Your Gmail credentials are stored locally using Flutter Secure
+                Storage, backed by Android Keystore, and are never transmitted to
+                VSync servers or any third-party server. Email contents are not
+                uploaded, collected, or stored on our servers. The feature is
+                entirely optional and can be turned off at any time. If you no
+                longer want to use it, you can disable the feature in the App and
+                revoke the Google App Password from your Google Account settings.
+              </p>
             </div>
           </section>
 
