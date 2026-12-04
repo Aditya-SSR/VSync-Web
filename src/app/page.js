@@ -4,14 +4,15 @@ import Preloader from '@/components/Preloader';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Features from '@/components/Features';
+import OtpFlow from '@/components/OtpFlow';
 import FAQ from '@/components/FAQ';
 import Footer from '@/components/Footer';
+import { SITE } from '@/lib/site';
 import './home.css';
 
 export const metadata = {
   title: 'VSync — a minimalistic way to browse VTOP',
-  description:
-    'A minimalistic, lightweight, unopinionated, open-source academic companion for VIT-AP students.',
+  description: SITE.description,
 };
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
       <main>
         <Hero />
         <Features />
+        <OtpFlow />
         <FAQ />
       </main>
       <Footer />

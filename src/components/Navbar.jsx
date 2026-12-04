@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
+import { SITE } from '@/lib/site';
 
 const MENU_LINKS = [
   { label: 'Privacy Policy', href: '/privacypolicy' },
   { label: 'Terms of Use', href: '/terms' },
   { label: 'MinimalLabs', href: '/minimallabs' },
-  { label: 'Lynx', href: 'https://github.com/Aditya-SSR/', tag: 'developer' },
-  { label: 'DGK', href: 'https://github.com/dgk1503', tag: 'developer' },
+  { label: 'lynxx.in', href: SITE.portfolio, tag: 'portfolio' },
+  { label: 'DGK', href: SITE.dgkGithub, tag: 'developer' },
 ];
 
 export default function Navbar() {
@@ -151,7 +152,9 @@ export default function Navbar() {
                     <li key={item.label} className="vs-nav__card-item">
                       {item.href.startsWith('/') ? (
                         <Link href={item.href} onClick={() => setOpen(null)}>
-                          {item.label}
+                          <span className="vs-roll" data-text={item.label}>
+                            <span className="vs-roll__a">{item.label}</span>
+                          </span>
                           {tag}
                         </Link>
                       ) : (
@@ -162,7 +165,9 @@ export default function Navbar() {
                           onClick={() => setOpen(null)}
                         >
                           <span className="vs-nav__card-linktext">
-                            {item.label}
+                            <span className="vs-roll" data-text={item.label}>
+                              <span className="vs-roll__a">{item.label}</span>
+                            </span>
                             {tag}
                           </span>
                           {external && (
@@ -254,7 +259,7 @@ export default function Navbar() {
                 from the Play Store.
               </p>
               <a
-                href="https://play.google.com/store/apps/details?id=com.minimallabs.vsync"
+                href={SITE.play}
                 className="vs-nav__card-link vs-nav__card-item"
                 target="_blank"
                 rel="noopener noreferrer"

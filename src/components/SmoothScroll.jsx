@@ -40,6 +40,12 @@ export default function SmoothScroll() {
 
     window.__lenis = lenis;
 
+    // Self-hosted fonts swap in after first paint and shift every trigger
+    // position; one refresh once they land keeps the scroll maths honest.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+
     return () => {
       window.removeEventListener('vs:ready', start);
       gsap.ticker.remove(tick);

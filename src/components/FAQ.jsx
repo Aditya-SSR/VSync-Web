@@ -3,33 +3,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Reveal from '@/components/Reveal';
+import { SITE } from '@/lib/site';
 
 const FAQS = [
   {
     number: '01',
     q: 'Is VSync an official VIT-AP app?',
-    a: 'No. VSync is an independent, student-built open-source project and is not affiliated with, endorsed by, or operated by VIT-AP.',
+    a: 'No. VSync is an independent, student-built project. It is not affiliated with, endorsed by, or operated by VIT-AP University.',
   },
   {
     number: '02',
-    q: 'How does automatic OTP fetching work?',
-    a: "VSync's Play Store version does not include automatic OTP detection. We originally wanted to automate the entire VTOP login process, but Android's NotificationListenerService introduces restrictions that prevent us from shipping that functionality through the Play Store.\n\nFor users who want automatic OTP handling, we maintain a separate experimental build called VSync-Nightly. It uses Android's Notification Listener functionality to look specifically for OTP notifications from Mail SDK VIT-AP and automate the login flow. It is distributed separately through our GitHub releases.",
-    cta: { text: 'get vsync-nightly', href: 'https://github.com/dgk1503/V-Sync' },
+    q: 'How does automatic OTP work?',
+    a: `You create a Google app password and paste it into VSync once. When VTOP asks for a code, VSync connects to your Gmail over IMAP, read-only, looks only at mail from ${SITE.otpSender}, picks the newest six-digit code and enters it for you.
+
+It is optional, and your Gmail details stay encrypted on your phone.`,
   },
   {
     number: '03',
     q: 'Is VSync a fork?',
-    a: 'It started as one. VSync originally began as a fork of the VIT-AP Student App, but the project has since evolved well beyond its original codebase and direction. Today it is developed independently, with its own features and its own architecture, rather than depending on the original project.',
+    a: 'It started as one. We first worked on a fork of the VIT-AP Student App, then remade VSync in native Kotlin. That cut the app size by roughly 6 times and boosted performance, and we optimised the Rust scraper along the way.',
   },
   {
     number: '04',
     q: 'Why VSync, when other apps already exist?',
-    a: 'Because we wanted something different. There are already projects solving this same problem, but VSync is built around a different philosophy: minimal, lightweight, and unopinionated. We wanted to give students the information they actually need without adding another layer of clutter, unnecessary features, or complicated workflows.',
+    a: 'Because it gives you what you actually use: a mess menu reader, a skip planner, GPA calculation and automatic OTP fetching. No bloat. It started as a personal project.',
   },
   {
     number: '05',
-    q: 'What happens to my VTOP credentials?',
-    a: 'They stay on your device. Credentials are used only to sign in to the official VTOP portal, stored locally in encrypted form, and never transmitted to us or to anyone else. There is no server on the other end — VSync fetches pages from VTOP directly, the same way your browser would.',
+    q: 'Is VSync open source?',
+    a: 'Yes. VSync is completely open source, and contributions are welcome.',
+    cta: { text: 'view the source', href: SITE.repo },
   },
 ];
 
@@ -142,14 +146,14 @@ export default function FAQ() {
       <div className="vs-faq__panel">
         <header className="vs-faq__head">
           <p className="vs-faq__eyebrow">faq</p>
-          <h2 className="vs-faq__title">
+          <Reveal as="h2" mode="chars" className="vs-faq__title">
             questions,
             <br />
             answered.
             <span className="vs-faq__sticker">
               <img src="/assets/deco/pink-star.svg" alt="" aria-hidden="true" />
             </span>
-          </h2>
+          </Reveal>
         </header>
 
         <ul className="vs-faq__list">

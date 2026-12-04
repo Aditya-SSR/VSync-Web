@@ -2,6 +2,17 @@
 
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SITE } from '@/lib/site';
+import {
+  prefersReducedMotion,
+  primeSplit,
+  settleIn,
+  showSplit,
+  splitText,
+} from '@/lib/text';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const LINES = [
   ['a', 'minimalistic,'],
@@ -12,57 +23,245 @@ const LINES = [
 
 export default function Hero() {
   const rootRef = useRef(null);
-  const linesRef = useRef([]);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    const lines = linesRef.current.filter(Boolean);
-    const reduced =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const q = (sel) => root.querySelector(sel);
+    const title = q('.vs-hero__title');
+    const panel = q('.vs-hero__panel');
+    const content = q('.vs-hero__content');
+    const cta = q('.vs-hero__cta');
+    const scribble = q('.vs-hero__scribble path');
+    const stickers = root.querySelectorAll('.vs-hero__sticker');
+
+    const reduced = prefersReducedMotion();
+    const split = splitText(title, { chars: true });
 
     if (reduced) {
-      gsap.set(lines, { yPercent: 0, opacity: 1 });
-      gsap.set('.vs-hero__cta', { y: 0, opacity: 1 });
-      gsap.set('.vs-hero__row', { overflow: 'visible' });
-      return;
+      showSplit(split);
+      return () => split.revert();
     }
 
-    gsap.set(lines, { yPercent: 118, opacity: 0 });
-    gsap.set('.vs-hero__cta', { y: 20, opacity: 0 });
+    const cleanups = [];
+    const ctx = gsap.context(() => {
+      // ── starting poses ────────────────────────────────────────────────
+      primeSplit(split, { chars: true });
+      gsap.set(cta, { y: 26, opacity: 0 });
+      gsap.set(stickers, { scale: 0, opacity: 0 });
+      gsap.set(panel, { scale: 0.965, transformOrigin: '50% 100%' });
 
-    let played = false;
-    const play = () => {
-      if (played) return;
-      played = true;
-      gsap.to(lines, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 1,
-        stagger: 0.08,
-        ease: 'expo.out',
-        // Rows are clipping masks for the reveal only — once the lines have
-        // risen the clip is released so overhanging stickers can show.
-        onComplete: () => gsap.set('.vs-hero__row', { overflow: 'visible' }),
+      let len = 0;
+      if (scribble) {
+        len = scribble.getTotalLength();
+        gsap.set(scribble, { strokeDasharray: len, strokeDashoffset: len });
+      }
+
+      // ── entrance, once the preloader hands over ───────────────────────
+      let played = false;
+      const play = () => {
+        if (played) return;
+        played = true;
+
+        const tl = gsap.timeline();
+        tl.to(panel, { scale: 1, duration: 1.5, ease: 'expo.out' }, 0);
+        tl.add(settleIn(split, { chars: true, speed: 1 }), 0.08);
+        if (scribble) {
+          tl.to(
+            scribble,
+            { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' },
+            0.85
+          );
+        }
+        tl.to(
+          cta,
+          { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
+          0.7
+        );
+        tl.to(
+          stickers,
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 1.6,
+            stagger: 0.15,
+            ease: 'elastic.out(1, 0.42)',
+          },
+          1
+        );
+        tl.call(startLife, null, 1.6);
+      };
+
+      // ── things that keep moving after the entrance ────────────────────
+      const startLife = () => {
+        // stickers drift forever, out of phase
+        stickers.forEach((el, i) => {
+          gsap.to(el, {
+            y: i % 2 ? 9 : -9,
+            rotation: `+=${i % 2 ? -6 : 6}`,
+            duration: 2.8 + i * 0.7,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+          });
+        });
+
+        enableProximity();
+      };
+
+      // Letters near the pointer lift and lean away. Centres are measured
+      // once, relative to the title, so the hot path is one rect read.
+      let centres = [];
+      let qy = [];
+      let qr = [];
+      const measure = () => {
+        const base = title.getBoundingClientRect();
+        centres = split.chars.map((c) => {
+          const r = c.getBoundingClientRect();
+          return {
+            x: r.left - base.left + r.width / 2,
+            y: r.top - base.top + r.height / 2,
+          };
+        });
+      };
+
+      let proximityOn = false;
+      let raf = 0;
+      let pointer = null;
+
+      const onMoveTitle = (e) => {
+        pointer = e;
+        if (!raf) raf = requestAnimationFrame(applyProximity);
+      };
+
+      const applyProximity = () => {
+        raf = 0;
+        if (!pointer) return;
+        const base = title.getBoundingClientRect();
+        const px = pointer.clientX - base.left;
+        const py = pointer.clientY - base.top;
+
+        split.chars.forEach((c, i) => {
+          const ctr = centres[i];
+          if (!ctr) return;
+          const dx = px - ctr.x;
+          const dy = py - ctr.y;
+          const d = Math.hypot(dx, dy);
+          const k = Math.max(0, 1 - d / 150);
+          if (!qy[i]) {
+            qy[i] = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3.out' });
+            qr[i] = gsap.quickTo(c, 'rotation', {
+              duration: 0.5,
+              ease: 'power3.out',
+            });
+          }
+          qy[i](-k * 16);
+          qr[i](-Math.sign(dx) * k * 9);
+        });
+      };
+
+      const resetProximity = () => {
+        pointer = null;
+        split.chars.forEach((c, i) => {
+          if (qy[i]) {
+            qy[i](0);
+            qr[i](0);
+          }
+        });
+      };
+
+      const enableProximity = () => {
+        if (proximityOn || !window.matchMedia('(hover: hover)').matches) return;
+        proximityOn = true;
+        measure();
+        title.addEventListener('mousemove', onMoveTitle);
+        title.addEventListener('mouseleave', resetProximity);
+        window.addEventListener('resize', measure);
+      };
+
+      cleanups.push(() => {
+        cancelAnimationFrame(raf);
+        title.removeEventListener('mousemove', onMoveTitle);
+        title.removeEventListener('mouseleave', resetProximity);
+        window.removeEventListener('resize', measure);
       });
-      gsap.to('.vs-hero__cta', {
-        y: 0,
-        opacity: 1,
-        duration: 0.7,
-        delay: 0.4,
-        ease: 'power3.out',
+
+      // ── pointer: sticker parallax, magnetic CTA ────────────
+      if (window.matchMedia('(hover: hover)').matches) {
+        const stickerMove = Array.from(stickers).map((el, i) => ({
+          x: gsap.quickTo(el, 'xPercent', { duration: 1.1, ease: 'power3' }),
+          y: gsap.quickTo(el, 'yPercent', { duration: 1.1, ease: 'power3' }),
+          depth: i === 0 ? 38 : -52,
+        }));
+        const mx = gsap.quickTo(cta, 'x', { duration: 0.6, ease: 'power3' });
+        const my = gsap.quickTo(cta, 'y', { duration: 0.6, ease: 'power3' });
+
+        const onMove = (e) => {
+          const r = panel.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          stickerMove.forEach((m) => {
+            m.x(nx * m.depth);
+            m.y(ny * m.depth);
+          });
+
+          const c = cta.getBoundingClientRect();
+          const cx = c.left + c.width / 2;
+          const cy = c.top + c.height / 2;
+          const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (d < 190) {
+            mx((e.clientX - cx) * 0.22);
+            my((e.clientY - cy) * 0.28);
+          } else {
+            mx(0);
+            my(0);
+          }
+        };
+        const onLeave = () => {
+          mx(0);
+          my(0);
+          stickerMove.forEach((m) => {
+            m.x(0);
+            m.y(0);
+          });
+        };
+
+        panel.addEventListener('mousemove', onMove);
+        panel.addEventListener('mouseleave', onLeave);
+        cleanups.push(() => {
+          panel.removeEventListener('mousemove', onMove);
+          panel.removeEventListener('mouseleave', onLeave);
+        });
+      }
+
+      // ── scroll: the block drifts up and dims as the panel leaves ──────
+      gsap.to(content, {
+        yPercent: -9,
+        opacity: 0.15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
       });
+
+      if (document.documentElement.dataset.vsReady === '1') {
+        requestAnimationFrame(play);
+      } else {
+        window.addEventListener('vs:ready', play, { once: true });
+        cleanups.push(() => window.removeEventListener('vs:ready', play));
+      }
+    }, root);
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+      ctx.revert();
+      split.revert();
+      title.classList.remove('is-split', 'is-done');
     };
-
-    if (document.documentElement.dataset.vsReady === '1') {
-      window.requestAnimationFrame(play);
-    } else {
-      window.addEventListener('vs:ready', play);
-    }
-
-    return () => window.removeEventListener('vs:ready', play);
   }, []);
 
   return (
@@ -71,15 +270,10 @@ export default function Hero() {
         <div className="vs-hero__fade" aria-hidden="true" />
 
         <div className="vs-hero__content">
-          <h1 className="vs-hero__title">
-            {LINES.map((line, i) => (
+          <h1 className="vs-hero__title" data-reveal="chars">
+            {LINES.map((line) => (
               <span className="vs-hero__row" key={line.join('-')}>
-                <span
-                  className="vs-hero__row-inner"
-                  ref={(el) => {
-                    linesRef.current[i] = el;
-                  }}
-                >
+                <span className="vs-hero__row-inner">
                   {line.map((word) => {
                     if (word === 'lightweight,') {
                       return (
@@ -114,8 +308,7 @@ export default function Hero() {
           </h1>
 
           {/* Doodles hang off the centred block rather than individual words,
-              so they stay put at every width instead of drifting with the
-              ragged right edge of each line. */}
+              so they stay put at every width. */}
           <img
             className="vs-hero__sticker vs-hero__sticker--smiley"
             src="/assets/deco/smiley-face.svg"
@@ -131,7 +324,7 @@ export default function Hero() {
 
           <div className="vs-hero__cta">
             <a
-              href="https://play.google.com/store/apps/details?id=com.minimallabs.vsync"
+              href={SITE.play}
               className="vs-hero__btn"
               target="_blank"
               rel="noopener noreferrer"

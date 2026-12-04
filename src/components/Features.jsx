@@ -4,33 +4,50 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Reveal from '@/components/Reveal';
 
 gsap.registerPlugin(InertiaPlugin, ScrollTrigger);
 
 const CARDS = [
   {
     number: '01',
-    title: 'Mess Menu',
+    title: 'Auto OTP & calculators',
     accent: '#29725f',
-    text: "Upload your college's Excel menu sheet and browse daily meals right from your phone.",
+    items: [
+      ['Automatic OTP', 'Reads your login code from Gmail'],
+      ['Attendance calculator', 'Plan skips, stay above 75%'],
+      ['Grade calculator', 'Watch your CGPA move'],
+    ],
   },
   {
     number: '02',
-    title: 'Countdowns',
+    title: 'Mess menu & native build',
     accent: '#4b69f0',
-    text: 'Set countdowns for CATs, quizzes, assignments and other important academic deadlines.',
+    items: [
+      ['Mess menu reader', 'Upload the .xlsx, browse every meal'],
+      ['Made in Kotlin', 'Native Android on a Rust scraper'],
+    ],
   },
   {
     number: '03',
-    title: 'Minimal UI',
+    title: 'Stay on schedule',
     accent: '#f5693c',
-    text: 'No clutter, no unnecessary features. Just the academic information you need, presented cleanly.',
+    items: [
+      ['Countdowns', 'CATs, quizzes and deadlines'],
+      ['Academic calendar', 'Holidays and your classes'],
+      ['Outings', 'Apply right from the app'],
+    ],
   },
   {
     number: '04',
-    title: 'Customization',
+    title: 'Make it yours',
     accent: '#a0325a',
-    text: 'Personalize your app icon, choose your pages and make VSync feel like your own.',
+    items: [
+      ['Nine palettes', 'And a choice of app icons'],
+      ['Thumb dock', 'Jump to any page one-handed'],
+      ['Class widget', 'Your next class at a glance'],
+      ['Offline first', 'Works from what it saved'],
+    ],
   },
 ];
 
@@ -49,6 +66,7 @@ function attachInertia(els, { throwX, throwY, spin }) {
     const homeX = gsap.getProperty(el, 'x');
     const homeY = gsap.getProperty(el, 'y');
     const homeRotation = gsap.getProperty(el, 'rotation');
+    const homeZ = gsap.getProperty(el, 'zIndex') || 0;
 
     el.addEventListener('mousemove', (e) => {
       velX = e.clientX - lastX;
@@ -58,6 +76,9 @@ function attachInertia(els, { throwX, throwY, spin }) {
     });
 
     el.addEventListener('mouseenter', (e) => {
+      gsap.killTweensOf(el);
+      gsap.set(el, { zIndex: 20 });
+      gsap.to(el, { scale: 1.045, duration: 0.45, ease: 'back.out(2.2)' });
       velX = 0;
       velY = 0;
       lastX = e.clientX;
@@ -66,11 +87,15 @@ function attachInertia(els, { throwX, throwY, spin }) {
 
     el.addEventListener('mouseleave', () => {
       gsap.to(el, {
+        scale: 1,
+        duration: 0.5,
+        ease: 'power3.out',
         inertia: {
           x: { velocity: velX * throwX, end: homeX },
           y: { velocity: velY * throwY, end: homeY },
           rotation: { velocity: velX * spin, end: homeRotation },
         },
+        onComplete: () => gsap.set(el, { zIndex: homeZ }),
       });
     });
   });
@@ -89,18 +114,16 @@ export default function Features() {
 
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray('.vs-features__card');
-      const labels = gsap.utils.toArray('.vs-features__label');
-
+      
       if (!reduced) {
         attachInertia(cards, { throwX: 20, throwY: 20, spin: 1.5 });
-        attachInertia(labels, { throwX: 25, throwY: 25, spin: 2 });
       }
 
       // Cards fan out of the blob as the section arrives.
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
-          start: 'top 72%',
+          trigger: section.querySelector('.vs-features__stage'),
+          start: 'top 82%',
           toggleActions: 'play none none reverse',
         },
       });
@@ -108,42 +131,70 @@ export default function Features() {
       const sticker = section.querySelector('.vs-features__sticker img');
       if (sticker) {
         gsap.set(sticker, { scale: 0, opacity: 0, rotation: -30 });
-        tl.to(
-          sticker,
-          {
-            scale: 1,
-            opacity: 1,
-            rotation: 0,
-            duration: 1.7,
-            ease: 'elastic.out(1, 0.4)',
-          },
-          0
-        );
+        gsap.to(sticker, {
+          scale: 1,
+          opacity: 1,
+          rotation: 0,
+          duration: 1.7,
+          ease: 'elastic.out(1, 0.4)',
+          scrollTrigger: { trigger: section, start: 'top 70%' },
+        });
       }
 
       const path = section.querySelector('.vs-features__underline path');
       if (path) {
         const len = path.getTotalLength();
         gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-        tl.to(path, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.out' }, 0.2);
+        gsap.to(path, {
+          strokeDashoffset: 0,
+          duration: 1.5,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: path, start: 'top 92%' },
+        });
       }
 
       if (!reduced) {
-        gsap.from(cards, {
-          y: 90,
-          rotation: (i) => gsap.getProperty(cards[i], 'rotation') + 12,
-          opacity: 0,
-          duration: 1.1,
-          stagger: 0.09,
-          ease: 'expo.out',
+        const blob = section.querySelector('.vs-features__blob img');
+        gsap.set(cards, { transformOrigin: '50% 100%' });
+        tl.from(
+          blob,
+          { scale: 0.4, opacity: 0, duration: 1.2, ease: 'expo.out' },
+          0
+        ).from(
+          cards,
+          {
+            y: 130,
+            x: (i) => (i - 1.5) * -60,
+            rotation: (i) => gsap.getProperty(cards[i], 'rotation') + (i % 2 ? 18 : -18),
+            opacity: 0,
+            scale: 0.7,
+            duration: 1.25,
+            stagger: 0.11,
+            ease: 'expo.out',
+          },
+          0.12
+        );
+
+        // card copy rises in behind its card
+        cards.forEach((card, i) => {
+          tl.from(
+            card.querySelectorAll('.vs-features__card-num, .vs-features__card-title, .vs-features__card-item'),
+            { y: 18, opacity: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out' },
+            0.5 + i * 0.11
+          );
         });
-        gsap.from(labels, {
-          scale: 0,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.08,
-          ease: 'back.out(1.8)',
-          delay: 0.45,
+
+        // the blob keeps turning slowly while the section is on screen
+        gsap.to(blob, {
+          rotation: 16,
+          yPercent: -7,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1,
+          },
         });
       }
     }, section);
@@ -154,8 +205,17 @@ export default function Features() {
   return (
     <section className="vs-features" ref={sectionRef}>
       <div className="vs-features__heading">
-        <h2 className="vs-features__title">everything you</h2>
-        <p className="vs-features__subtitle">actually need.</p>
+        <Reveal as="h2" mode="chars" className="vs-features__title">
+          everything you
+        </Reveal>
+        <Reveal
+          as="p"
+          mode="chars"
+          delay={0.25}
+          className="vs-features__subtitle"
+        >
+          actually need.
+        </Reveal>
 
         <svg
           className="vs-features__underline"
@@ -173,7 +233,7 @@ export default function Features() {
         </svg>
       </div>
 
-      {/* sits in the section's top-right corner, not against the headline —
+      {/* sits in the section's top-right corner, not against the headline:
           the title is centred and grows with the viewport, so anything hung
           off it eventually lands on the words */}
       <span className="vs-features__sticker">
@@ -195,27 +255,27 @@ export default function Features() {
               <span className="vs-features__card-num">{card.number}</span>
               <span className="vs-features__card-body">
                 <span className="vs-features__card-title">{card.title}</span>
-                <span className="vs-features__card-text">{card.text}</span>
+                <ul className="vs-features__card-list">
+                  {card.items.map(([name, text]) => (
+                    <li className="vs-features__card-item" key={name}>
+                      <b>{name}</b>
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ul>
               </span>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* sits in the section's top-right corner, not against the headline —
-          the title is centred and grows with the viewport, so anything hung
-          off it eventually lands on the words */}
-      <span className="vs-features__sticker">
-        <img src="/assets/deco/sticker-phone.svg" alt="" aria-hidden="true" />
-      </span>
-
-      <p className="vs-features__desc">
+      <Reveal as="p" mode="scrub" className="vs-features__desc">
         From attendance and grades to academic calendars, outings, digital
         assignment uploads, faculty information and the VTOP web view — VSync
         brings your academic essentials together in one place. No unnecessary
         layers. Just the tools you need, with the freedom to make them your
         own.
-      </p>
+      </Reveal>
     </section>
   );
 }

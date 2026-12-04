@@ -4,109 +4,81 @@
  */
 
 /* ─── Preloader ───────────────────────────────────────────────────────────
- * Deliberately CSS-driven rather than GSAP. The previous version hid itself
- * from the end of a GSAP timeline plus a setTimeout guard; when the rAF
- * ticker stalls the timeline never reaches its end, the guard is the only
- * thing left, and the panel can sit frozen half-way up over the hero.
- * CSS transitions keep running on the compositor regardless.
- *
- * Markup is just the wordmark and a progress bar — no counter, no scribble.
+ * Just the wordmark. It fills with ink as the page loads (background-clip
+ * text, driven by --p from Preloader.jsx), then flies to the navbar logo.
+ * Built like .vs-nav__logo (same weight, tracking, dot proportions) so the
+ * landing is seamless. A plain timeout failsafe unmounts it if the ticker
+ * stalls.
  */
 .vs-preloader {
   position: fixed;
   inset: 0;
   z-index: 9000;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.vs-preloader__panel {
+  position: absolute;
+  inset: 0;
   background: var(--vs-bg);
-  transform: translateY(0);
-  transition: transform 0.8s cubic-bezier(0.86, 0, 0.07, 1);
   will-change: transform;
 }
 
-.vs-preloader.is-lifting {
-  transform: translateY(-100%);
-}
-
-.vs-preloader__stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 26px;
-  width: min(320px, 72vw);
+.vs-preloader__curve {
+  position: absolute;
+  left: 0;
+  top: calc(100% - 1px);
+  width: 100%;
+  height: 12vh;
+  fill: var(--vs-bg);
+  overflow: visible;
+  pointer-events: none;
 }
 
 .vs-preloader__word {
-  display: flex;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
   align-items: baseline;
-  font-size: clamp(3rem, 12vw, 7rem);
+  gap: 0.21em;
+  font-size: clamp(3.6rem, 15vw, 10rem);
   font-weight: 900;
-  letter-spacing: -0.05em;
-  line-height: 1;
+  letter-spacing: -0.04em;
   text-transform: lowercase;
   color: var(--vs-ink);
+  will-change: transform;
 }
 
 .vs-preloader__mask {
-  display: inline-block;
-  overflow: hidden;
-  padding-bottom: 0.1em;
-}
-
-.vs-preloader__letter {
-  display: inline-block;
-  animation: vs-pre-letter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 55ms);
-}
-
-.vs-preloader.is-lifting .vs-preloader__letter {
-  animation: vs-pre-letter-out 0.42s cubic-bezier(0.7, 0, 0.84, 0) both;
-  animation-delay: calc(var(--i) * 35ms);
-}
-
-@keyframes vs-pre-letter {
-  from {
-    transform: translateY(118%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes vs-pre-letter-out {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-118%);
-  }
-}
-
-.vs-preloader__bar-track {
-  position: relative;
   display: block;
-  width: 100%;
-  height: 2px;
   overflow: hidden;
-  background: var(--vs-rule);
+  padding: 0.04em 0.04em 0.16em 0;
+  margin: -0.04em -0.04em -0.16em 0;
 }
 
-.vs-preloader__bar {
-  position: absolute;
-  inset: 0;
-  background: var(--vs-ink);
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: vs-pre-bar 1.45s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+.vs-preloader__text {
+  --p: 0%;
+  display: block;
+  background-image: linear-gradient(
+    90deg,
+    var(--vs-ink) var(--p),
+    rgba(26, 26, 26, 0.14) var(--p)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: transform;
 }
 
-@keyframes vs-pre-bar {
-  from {
-    transform: scaleX(0.02);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.vs-preloader__dot {
+  flex-shrink: 0;
+  width: 0.29em;
+  height: 0.29em;
+  border-radius: 50%;
+  background: var(--vs-blue);
 }
 
 /* ─── Navbar ──────────────────────────────────────────────────────────────
@@ -525,7 +497,7 @@
   width: 100%;
   /* capped against vh as well as vw so four lines can never outgrow a
      short window */
-  font-size: clamp(1.5rem, min(6.6vw, 9.6vh), 5.6rem);
+  font-size: clamp(1.5rem, min(6.2vw, 9vh), 5.6rem);
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1.02;
@@ -736,33 +708,6 @@
   }
 }
 
-/* ─── Marquee ───────────────────────────────────────────────────────────── */
-.vs-marquee {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(34px, 5vw, 58px) 0;
-  border-bottom: 1px solid var(--vs-rule);
-}
-
-.vs-marquee__track {
-  display: flex;
-  align-items: center;
-  gap: clamp(28px, 4vw, 56px);
-  width: max-content;
-  will-change: transform;
-}
-
-.vs-marquee__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font-size: clamp(1.4rem, 3.4vw, 2.6rem);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  text-transform: lowercase;
-  color: var(--vs-ink);
-}
-
 /* ─── Features: fanned cards with inertia ─────────────────────────────────
  * Structure and physics lifted from the reference: a blob behind a fan of
  * tilted cards, each with a floating caption pill that gets thrown on exit.
@@ -931,7 +876,9 @@
 .vs-features__card-body {
   display: flex;
   flex-direction: column;
-  max-width: 66%;
+  height: 100%;
+  max-width: 58%;
+  padding-top: clamp(20px, 2vw, 32px);
 }
 
 .vs-features__card--4 .vs-features__card-body {
@@ -939,21 +886,44 @@
 }
 
 .vs-features__card-title {
-  font-size: clamp(0.8rem, 1.35vw, 1.35rem);
+  font-size: clamp(0.95rem, 1.5vw, 1.55rem);
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   line-height: 1;
   text-transform: none;
   overflow-wrap: anywhere;
-  margin-bottom: 10px;
+  margin-bottom: auto;
 }
 
-.vs-features__card-text {
+/* the list sits on the card floor, each feature on its own hairline row, so
+   the card is full top to bottom instead of mostly empty */
+.vs-features__card-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.vs-features__card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: clamp(7px, 0.7vw, 11px) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.vs-features__card-item b {
+  font-size: clamp(10.5px, 0.95vw, 15px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.vs-features__card-item span {
   font-family: 'DM Sans', sans-serif;
-  font-size: clamp(9px, 0.72vw, 12px);
+  font-size: clamp(9px, 0.76vw, 12.5px);
   font-weight: 450;
-  line-height: 1.5;
-  opacity: 0.86;
+  line-height: 1.35;
+  opacity: 0.82;
 }
 
 .vs-features__desc {
@@ -1020,7 +990,20 @@
     margin-bottom: 8px;
   }
 
-  .vs-features__card-text {
+  .vs-features__card-body {
+    height: auto;
+    padding-top: 22px;
+  }
+
+  .vs-features__card-title {
+    margin-bottom: 14px;
+  }
+
+  .vs-features__card-item b {
+    font-size: clamp(13px, 2.8vw, 16px);
+  }
+
+  .vs-features__card-item span {
     font-size: clamp(12px, 2.4vw, 14px);
   }
 
@@ -1266,4 +1249,326 @@
   .vs-faq__trigger {
     padding: 18px 0;
   }
+}
+
+/* ─── Hero additions ──────────────────────────────────────────────────────
+ * The per-word reveal masks (globals.css) now do the clipping, so the old
+ * row clip is gone.
+ */
+.vs-hero__row {
+  overflow: visible;
+}
+
+/* ─── Automatic OTP: pinned, scrubbed walkthrough ─────────────────────────
+ * Pink inset panel (the legal pages' "plate" colour). On desktop the panel
+ * is pinned for ~1900px of scroll while OtpFlow.jsx scrubs one timeline.
+ */
+.vs-otp {
+  width: calc(100% - 24px);
+  height: calc(100vh - 24px);
+  height: calc(100svh - 24px);
+  min-height: 620px;
+  margin: 12px auto;
+}
+
+.vs-otp__panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 84px);
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--vs-radius-panel);
+  background: var(--vs-pink);
+  color: var(--vs-ink);
+  padding: clamp(28px, 4.4vw, 68px) clamp(22px, 4vw, 76px);
+}
+
+.vs-otp__eyebrow {
+  margin-bottom: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.vs-otp__title {
+  font-size: clamp(2.6rem, min(6.4vw, 11vh), 6rem);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  text-transform: lowercase;
+}
+
+.vs-otp__steps-wrap {
+  position: relative;
+  margin-top: clamp(22px, 4.5vh, 46px);
+  padding-left: 40px;
+}
+
+.vs-otp__line {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(26, 26, 26, 0.18);
+}
+
+.vs-otp__line-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--vs-ink);
+  transform-origin: 50% 0%;
+}
+
+.vs-otp__steps {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 3vh, 26px);
+}
+
+.vs-otp__step {
+  position: relative;
+}
+
+.vs-otp__step-n {
+  position: absolute;
+  left: -40px;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--vs-white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.vs-otp__step h3 {
+  font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.vs-otp__step p {
+  max-width: 44ch;
+  margin-top: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.5;
+  color: rgba(26, 26, 26, 0.72);
+}
+
+.vs-otp__note {
+  margin-top: clamp(16px, 3vh, 30px);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* the stage on the right: three cards stacked like loose paper */
+.vs-otp__stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: min(540px, 66vh);
+  margin-left: auto;
+}
+
+.vs-otp__mail,
+.vs-otp__log,
+.vs-otp__login {
+  position: absolute;
+  border-radius: 18px;
+  will-change: transform;
+}
+
+.vs-otp__mail {
+  top: 0;
+  left: 0;
+  width: min(92%, 400px);
+  padding: 18px 20px 20px;
+  background: var(--vs-white);
+  box-shadow: 0 26px 50px -30px rgba(0, 0, 0, 0.5);
+}
+
+.vs-otp__mail-from {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vs-muted);
+  overflow-wrap: anywhere;
+}
+
+.vs-otp__mail-from span {
+  margin-right: 4px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.vs-otp__mail-subj {
+  margin: 8px 0 6px;
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
+}
+
+.vs-otp__mail-body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(26, 26, 26, 0.78);
+}
+
+.vs-otp__mail-code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vs-ink);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.vs-otp__log {
+  top: 33%;
+  right: 0;
+  width: min(86%, 380px);
+  padding: 14px 16px;
+  background: var(--vs-dark);
+  color: var(--vs-white);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.7;
+  box-shadow: 0 26px 50px -30px rgba(0, 0, 0, 0.7);
+}
+
+.vs-otp__log-line {
+  overflow-wrap: anywhere;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.vs-otp__log-line i {
+  margin-right: 6px;
+  font-style: normal;
+  color: var(--vs-pink);
+}
+
+.vs-otp__clock {
+  margin-top: 6px;
+  opacity: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10.5px;
+}
+
+.vs-otp__login {
+  bottom: 0;
+  left: 8%;
+  width: min(90%, 440px);
+  padding: 22px 20px 20px;
+  background: var(--vs-blue);
+  color: var(--vs-white);
+  box-shadow: 0 30px 60px -28px rgba(30, 40, 120, 0.8);
+}
+
+.vs-otp__login-label {
+  margin-bottom: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.vs-otp__cells {
+  display: flex;
+  gap: clamp(5px, 1vw, 9px);
+}
+
+.vs-otp__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1.3em;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--vs-white);
+  color: var(--vs-ink);
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-otp__reel {
+  display: block;
+}
+
+.vs-otp__reel span {
+  display: block;
+  height: 1.3em;
+  line-height: 1.3em;
+}
+
+.vs-otp__pill {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px 7px 11px;
+  border-radius: 999px;
+  background: var(--vs-green);
+  color: var(--vs-white);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 860px) {
+  .vs-otp {
+    height: auto;
+    min-height: 0;
+  }
+
+  .vs-otp__panel {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    padding: clamp(38px, 9vw, 56px) clamp(18px, 5vw, 30px) clamp(34px, 8vw, 50px);
+  }
+
+  .vs-otp__stage {
+    max-width: none;
+    height: 470px;
+    margin: 0;
+  }
+
+  .vs-otp__log {
+    top: 31%;
+  }
+}
+
+/* FAQ link-style CTA also renders as a next/link anchor */
+a.vs-faq__cta svg {
+  flex-shrink: 0;
 }

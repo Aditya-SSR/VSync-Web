@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Reveal from '@/components/Reveal';
 import '../legal.css';
 
 export const metadata = {
@@ -26,11 +27,11 @@ export default function Terms() {
 
         <section className="hero">
           <p className="label">legal · effective september 2026</p>
-          <h1 className="display">
+          <Reveal as="h1" mode="chars" when="now" delay={0.15} className="display">
             terms
             <br />
             of use
-          </h1>
+          </Reveal>
           <p className="lede">
             VSync is a local client for your college portal. We do not collect,
             store, or transmit any of your data to our servers —{" "}
@@ -65,7 +66,7 @@ export default function Terms() {
           <section className="sec" id="t01">
             <span className="numeral" aria-hidden="true">01</span>
             <p className="label">section 01</p>
-            <h2>the short version</h2>
+            <Reveal as="h2" mode="words">the short version</Reveal>
             <div className="prose">
               <p>
                 VSync is a local client for your college portal. We do not
@@ -83,7 +84,7 @@ export default function Terms() {
           <section className="sec" id="t02">
             <span className="numeral" aria-hidden="true">02</span>
             <p className="label">section 02</p>
-            <h2>your VTOP credentials</h2>
+            <Reveal as="h2" mode="words">your VTOP credentials</Reveal>
             <div className="prose">
               <p>
                 Your VTOP credentials (registration number and password) are
@@ -97,7 +98,7 @@ export default function Terms() {
           <section className="sec" id="t03">
             <span className="numeral" aria-hidden="true">03</span>
             <p className="label">section 03</p>
-            <h2>how data is fetched &amp; stored</h2>
+            <Reveal as="h2" mode="words">how data is fetched &amp; stored</Reveal>
             <div className="prose">
               <p>
                 All data shown in the app — timetable, attendance, marks, and
@@ -116,7 +117,7 @@ export default function Terms() {
           <section className="sec" id="t04">
             <span className="numeral" aria-hidden="true">04</span>
             <p className="label">section 04</p>
-            <h2>permissions</h2>
+            <Reveal as="h2" mode="words">permissions</Reveal>
             <dl className="facts">
               <div>
                 <dt>Internet</dt>
@@ -126,6 +127,18 @@ export default function Terms() {
                 <dt>Notifications</dt>
                 <dd>
                   Used for local class reminders generated on your device.
+                </dd>
+              </div>
+              <div>
+                <dt>Exact alarms</dt>
+                <dd>
+                  Lets countdown and class reminders fire at the right minute.
+                </dd>
+              </div>
+              <div>
+                <dt>Run at startup</dt>
+                <dd>
+                  Re-schedules your local reminders after the phone restarts.
                 </dd>
               </div>
               <div>
@@ -140,7 +153,7 @@ export default function Terms() {
           <section className="sec" id="t05">
             <span className="numeral" aria-hidden="true">05</span>
             <p className="label">section 05</p>
-            <h2>no ads, no trackers</h2>
+            <Reveal as="h2" mode="words">no ads, no trackers</Reveal>
             <div className="prose">
               <p>
                 VSync contains <strong>no advertising SDKs, trackers, or
@@ -153,7 +166,7 @@ export default function Terms() {
           <section className="sec" id="t06">
             <span className="numeral" aria-hidden="true">06</span>
             <p className="label">section 06</p>
-            <h2>disclaimer &amp; no affiliation</h2>
+            <Reveal as="h2" mode="words">disclaimer &amp; no affiliation</Reveal>
             <div className="prose">
               <p>
                 VSync is an <strong>independent, unofficial app</strong> and is
@@ -172,7 +185,7 @@ export default function Terms() {
           <section className="sec" id="t07">
             <span className="numeral" aria-hidden="true">07</span>
             <p className="label">section 07</p>
-            <h2>data deletion</h2>
+            <Reveal as="h2" mode="words">data deletion</Reveal>
             <div className="prose">
               <p>
                 Since all data lives on your device, uninstalling the app (or

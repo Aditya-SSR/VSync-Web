@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Reveal from '@/components/Reveal';
 import '../legal.css';
 
 export const metadata = {
@@ -29,11 +30,11 @@ export default function PrivacyPolicy() {
 
         <section className="hero">
           <p className="label">legal · effective september 2026</p>
-          <h1 className="display">
+          <Reveal as="h1" mode="chars" when="now" delay={0.15} className="display">
             privacy
             <br />
             policy
-          </h1>
+          </Reveal>
           <p className="lede">
             This Privacy Policy explains how your information is collected,
             used, and protected when you use the <strong>VSync</strong> mobile
@@ -126,7 +127,7 @@ export default function PrivacyPolicy() {
               01
             </span>
             <p className="label">section 01</p>
-            <h2>information we collect</h2>
+            <Reveal as="h2" mode="words">information we collect</Reveal>
             <div className="prose">
               <p>
                 The App collects <strong>no data of any kind</strong> on our
@@ -163,7 +164,7 @@ export default function PrivacyPolicy() {
               02
             </span>
             <p className="label">section 02</p>
-            <h2>data usage</h2>
+            <Reveal as="h2" mode="words">data usage</Reveal>
             <div className="prose">
               <p>
                 <strong>VTOP data fetching.</strong> The App signs in to the
@@ -186,7 +187,7 @@ export default function PrivacyPolicy() {
               03
             </span>
             <p className="label">section 03</p>
-            <h2>data storage &amp; security</h2>
+            <Reveal as="h2" mode="words">data storage &amp; security</Reveal>
             <div className="prose">
               <p>
                 <strong>Local storage.</strong> All academic data fetched by the
@@ -217,8 +218,8 @@ export default function PrivacyPolicy() {
                 analytics, or profiling.
               </p>
               <p>
-                Your Gmail credentials are stored locally using Flutter Secure
-                Storage, backed by Android Keystore, and are never transmitted to
+                Your Gmail credentials are stored locally in encrypted storage
+                backed by the Android Keystore, and are never transmitted to
                 VSync servers or any third-party server. Email contents are not
                 uploaded, collected, or stored on our servers. The feature is
                 entirely optional and can be turned off at any time. If you no
@@ -233,7 +234,7 @@ export default function PrivacyPolicy() {
               04
             </span>
             <p className="label">section 04</p>
-            <h2>sharing of information</h2>
+            <Reveal as="h2" mode="words">sharing of information</Reveal>
             <div className="prose">
               <p>
                 <strong>No third-party sharing.</strong> We do not share any
@@ -254,7 +255,7 @@ export default function PrivacyPolicy() {
               05
             </span>
             <p className="label">section 05</p>
-            <h2>user responsibility</h2>
+            <Reveal as="h2" mode="words">user responsibility</Reveal>
             <div className="prose">
               <p>
                 You are solely responsible for safeguarding your VTOP
@@ -271,7 +272,7 @@ export default function PrivacyPolicy() {
               06
             </span>
             <p className="label">section 06</p>
-            <h2>data retention</h2>
+            <Reveal as="h2" mode="words">data retention</Reveal>
             <div className="prose">
               <p>
                 <strong>VTOP data.</strong> Academic data is stored locally on
@@ -291,7 +292,7 @@ export default function PrivacyPolicy() {
               07
             </span>
             <p className="label">section 07</p>
-            <h2>legal disclaimer on data scraping</h2>
+            <Reveal as="h2" mode="words">legal disclaimer on data scraping</Reveal>
             <div className="prose">
               <p>
                 The App fetches academic data from the VTOP portal using
@@ -310,7 +311,7 @@ export default function PrivacyPolicy() {
               08
             </span>
             <p className="label">section 08</p>
-            <h2>changes to this policy</h2>
+            <Reveal as="h2" mode="words">changes to this policy</Reveal>
             <div className="prose">
               <p>
                 We reserve the right to make changes to this Privacy Policy at
@@ -327,7 +328,7 @@ export default function PrivacyPolicy() {
               09
             </span>
             <p className="label">section 09</p>
-            <h2>governing law</h2>
+            <Reveal as="h2" mode="words">governing law</Reveal>
             <div className="prose">
               <p>
                 This Privacy Policy is governed by the laws of the Republic of
@@ -342,7 +343,7 @@ export default function PrivacyPolicy() {
               10
             </span>
             <p className="label">section 10</p>
-            <h2>contact information</h2>
+            <Reveal as="h2" mode="words">contact information</Reveal>
             <div className="prose">
               <p>
                 For any questions or concerns regarding this Privacy Policy,

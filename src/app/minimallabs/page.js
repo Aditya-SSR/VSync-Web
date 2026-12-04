@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Reveal from '@/components/Reveal';
 import './lab.css';
 
 const EMAIL = 'minimallabs.dev@gmail.com';
@@ -74,11 +75,11 @@ export default function MinimalLabs() {
 
           <p className="lab-eyebrow">minimal labs</p>
 
-          <h1 className="lab-hero__title">
+          <Reveal as="h1" mode="chars" when="now" delay={0.15} className="lab-hero__title">
             a creative
             <br />
             technology studio.
-          </h1>
+          </Reveal>
 
           <p className="lab-hero__lede">
             We build premium websites, cross-platform apps, and AI-powered
@@ -95,7 +96,9 @@ export default function MinimalLabs() {
             {DISCIPLINES.map((item) => (
               <li className="lab-work__item" key={item.number}>
                 <span className="lab-work__num">{item.number}</span>
-                <h3 className="lab-work__title">{item.title}</h3>
+                <Reveal as="h3" mode="words" className="lab-work__title">
+                  {item.title}
+                </Reveal>
                 <p className="lab-work__text">{item.text}</p>
               </li>
             ))}
@@ -112,11 +115,11 @@ export default function MinimalLabs() {
         <section className="lab-contact">
           <p className="lab-label">say hello</p>
 
-          <h2 className="lab-contact__title">
+          <Reveal as="h2" mode="chars" className="lab-contact__title">
             let&rsquo;s
             <br />
             collaborate.
-          </h2>
+          </Reveal>
 
           <a className="lab-contact__mail" href={`mailto:${EMAIL}`}>
             <span>{EMAIL}</span>

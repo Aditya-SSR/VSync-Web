@@ -4,9 +4,11 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Reveal from '@/components/Reveal';
+import { SITE } from '@/lib/site';
 
-const GITHUB = 'https://github.com/dgk1503/V-Sync';
-const EMAIL = 'minimallabs.dev@gmail.com';
+const GITHUB = SITE.repo;
+const EMAIL = SITE.email;
 
 export default function Footer() {
   const rootRef = useRef(null);
@@ -32,12 +34,29 @@ export default function Footer() {
       });
 
       // The wordmark rules itself up from the baseline.
-      gsap.from('.vs-footer__mark', {
-        yPercent: 18,
-        opacity: 0,
-        duration: 1.2,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: root, start: 'top 88%' },
+      gsap.fromTo(
+        '.vs-footer__mark svg',
+        { yPercent: 38, opacity: 0, scaleY: 1.25, transformOrigin: '50% 100%' },
+        {
+          yPercent: 0,
+          opacity: 1,
+          scaleY: 1,
+          duration: 1.5,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: root, start: 'top 80%' },
+        }
+      );
+
+      // the wordmark leans with the scroll while the footer is on screen
+      gsap.to('.vs-footer__mark svg', {
+        yPercent: -4,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root,
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: true,
+        },
       });
     }, root);
 
@@ -56,7 +75,9 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Read the source
+              <Reveal as="span" mode="chars">
+                Read the source
+              </Reveal>
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path
                   d="M7 17L17 7M17 7H7M17 7V17"
@@ -68,14 +89,18 @@ export default function Footer() {
                 />
               </svg>
             </a>
-            <span className="vs-footer__sub">dgk1503 / V-Sync</span>
+            <span className="vs-footer__sub">{SITE.repoLabel}</span>
           </div>
 
           <div className="vs-footer__col">
             <span className="vs-footer__badge">contact</span>
-            <span className="vs-footer__headline vs-footer__headline--plain">
+            <Reveal
+              as="span"
+              mode="chars"
+              className="vs-footer__headline vs-footer__headline--plain"
+            >
               Say hello
-            </span>
+            </Reveal>
             <a className="vs-footer__sub vs-footer__sub--mail" href={`mailto:${EMAIL}`}>
               {EMAIL}
             </a>
@@ -86,6 +111,9 @@ export default function Footer() {
           <nav className="vs-footer__links" aria-label="Footer">
             <Link href="/privacypolicy">privacy policy</Link>
             <Link href="/terms">terms of use</Link>
+            <a href={SITE.portfolio} target="_blank" rel="noopener noreferrer">
+              lynxx.in
+            </a>
           </nav>
           <span className="vs-footer__crew">minimal labs</span>
         </div>

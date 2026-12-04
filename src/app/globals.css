@@ -349,3 +349,76 @@ a.vs-footer__headline:hover svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ─── Text reveal engine (src/lib/text.js, <Reveal>) ──────────────────────
+ * Every word gets its own clipping mask; glyphs rise out of it. The masks
+ * are released once the reveal has landed (`.is-done`) so nothing stays
+ * clipped. `.js` is set by an inline script in <head>; without JS nothing
+ * here applies and the text is simply there.
+ */
+.rv-w {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  /* padding gives descenders and negative tracking room inside the clip;
+     the matching negative margin keeps layout exactly where it was */
+  padding: 0.12em 0.1em 0.18em;
+  margin: -0.12em -0.1em -0.18em;
+}
+
+.rv-wi,
+.rv-c {
+  display: inline-block;
+  will-change: transform;
+}
+
+.is-done .rv-w {
+  overflow: visible;
+}
+
+.js [data-reveal]:not(.is-split) {
+  visibility: hidden;
+  /* if hydration never arrives, show the copy anyway */
+  animation: rv-failsafe 0s linear 4s forwards;
+}
+
+@keyframes rv-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ─── Roll hover: the label slides up, an identical one takes its place ── */
+.vs-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+
+.vs-roll__a {
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+.vs-roll::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  white-space: nowrap;
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+a:hover > .vs-roll .vs-roll__a,
+a:hover .vs-roll .vs-roll__a,
+.vs-roll:hover .vs-roll__a {
+  transform: translateY(-100%);
+}
+
+a:hover > .vs-roll::after,
+a:hover .vs-roll::after,
+.vs-roll:hover::after {
+  transform: translateY(-100%);
+}

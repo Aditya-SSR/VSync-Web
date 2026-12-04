@@ -1,56 +1,49 @@
 # VSync
 
-A minimal college companion app designed to help students keep track of their academic information in one place.
+A minimal college companion for VIT-AP students: attendance, marks, timetable, calendar, GPA and more from VTOP, in one calm place.
 
-VSync makes it easy to view your **GPA, marks, attendance, and other academic details** through a clean, simple interface.
+This repository is the **website** for VSync. The app lives in its own repository.
 
-##  Features
+## The app, in short
 
-- View GPA and academic performance.
-- Check subject-wise marks.
-- Track attendance.
-- Access important academic information in one place.
-- Minimal, distraction-free user interface.
+- **Native Android**: Kotlin + Jetpack Compose. It began as a fork of the VIT-AP Student App (Flutter/Dart) and was remade natively.
+- **Rust scraper**: `lib_vtop` does the VTOP work on the phone (sign-in, captcha, page parsing) and is called straight through JNI.
+- **Automatic OTP**: optional. Reads the login code VTOP emails you from your own Gmail (read-only IMAP, one sender only), with credentials kept encrypted in the Android Keystore.
+- **Skip planner**: pick when you leave and return; see which classes you would miss and whether you stay above 75%.
+- Offline first, no servers, no trackers.
 
-##  Tech Stack
+## This site
 
-### Website (VSync-Web)
-- **Next.js** — React framework for the website.
-- **React** — UI components.
-- **JavaScript** — Application logic.
-- **CSS** — Styling and layout.
+- **Next.js 16** (App Router), **React 19**
+- **GSAP** (ScrollTrigger, Inertia) + **Lenis** smooth scroll
+- Plain CSS, self-hosted Epilogue + DM Sans
 
-### VSync App
-- **Flutter** — Cross-platform mobile app development.
-- **Rust** — Backend scraping logic for retrieving academic information.
+### Motion system
 
-##  Getting Started
+| Piece | Where |
+|---|---|
+| Text engine: per-word masks, per-glyph "settle" reveal, scrub reveal | `src/lib/text.js` |
+| `<Reveal>` component (`mode`: chars / words / scrub, `when`: scroll / ready / now) | `src/components/Reveal.jsx` |
+| Preloader (wordmark fills as it loads, then flies into the navbar logo) | `src/components/Preloader.jsx` |
+| Hero (proximity lift, sticker parallax, magnetic CTA) | `src/components/Hero.jsx` |
+| Pinned, scrubbed OTP walkthrough | `src/components/OtpFlow.jsx` |
 
-Clone the repository:
+Everything respects `prefers-reduced-motion`. Reveal copy is plain HTML until JS runs, with a timed CSS fallback.
 
-```bash
-git clone https://github.com/dgk1503/VSync-Web.git
-cd VSync-Web
-```
+### Links and facts
 
-Install dependencies:
+Store link, repo URL, portfolio and contact email live in `src/lib/site.js`. Change them there.
+
+## Getting started
 
 ```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
-##  Purpose
-
-VSync was built to give students a simple and convenient way to access their academic information without unnecessary clutter.
-
----
-
-
+```bash
+npm run build   # production build
+npm run lint
+```
